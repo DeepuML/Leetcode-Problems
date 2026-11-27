@@ -1,34 +1,34 @@
+const int BLUE = -1;
+const int WHITE = 0;
+const int RED = 1;
+
 class Solution {
 public:
-    bool isBipartite(vector<vector<int>>& graph) {
-        int v = graph.size();
-        vector<int> color(v,-1);
-
-        for(int i=0;i<v;i++){
-            if(color[i] != -1){
-                continue;
-            }
-
-            queue<int> q;
-
-            color[i]=0;
-            q.push(i);
-
-            while(!q.empty()){
-                int node=q.front();
-                q.pop();
-
-                for(int neigh : graph[node]){
-                    if(color[neigh]==-1){
-                    color[neigh] = 1 - color[node];
-                    q.push(neigh);
-                    }
-                    else if(color[neigh]==color[node]){
-                        return false;
-                    }
+    bool dfs(int node, vector<vector<int>>& adj, vector<int>& colors, int c) {
+        colors[node] = c; 
+        for (int nb : adj[node]) {
+            if (colors[nb] == WHITE) {
+                if (!dfs(nb, adj, colors, -c)) {
+                    return false;
                 }
+            } else if (colors[nb] == colors[node]) {
+                return false;
             }
         }
         return true;
     }
+
+    bool isBipartite(vector<vector<int>>& graph) {
+        int n = graph.size();
+        vector<int> colors(n, WHITE);
+
+        for (int i = 0; i < n; i++) {
+            if (colors[i] == WHITE) {
+                if (!dfs(i, graph, colors, RED)) {
+                    return false;
+                }
+            }
+        }
+        return true; 
+    } 
 };
